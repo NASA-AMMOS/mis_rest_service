@@ -386,10 +386,13 @@
     </dependencies>
 
     <profiles>
-        <!-- Build without JPL Artifactory: -P stub (combine with jar or war-*).
+        <!-- Build without JPL Artifactory, for public CI only: -P stub (combine with jar or war-*).
              mission-image-stub is an API-compatible placeholder with no mission knowledge:
-             the RDR type of a product is not detected unless the request names it.
-             Install it first from https://github.com/NASA-AMMOS/Astria (stub/). -->
+             the RDR type of a product is not detected unless the request names it, so a
+             stub build must never be released or deployed. Public releases build against
+             image-product-core, the public-dependency subset of mars
+             (override mars.artifactId and version.mars).
+             Install the stub first from https://github.com/NASA-AMMOS/Astria (stub/). -->
         <profile>
             <id>stub</id>
             <properties>

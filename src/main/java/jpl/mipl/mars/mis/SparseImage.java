@@ -427,6 +427,17 @@ public class SparseImage {
     }
     
     private Map<String, String> parseVICARHeader(int start, int length) throws IOException {
+        return parseVICARHeader(readString(start, length));
+    }
+
+    //NAME='VAL', NAME='FOO ''BAR'' BAZ', NAME=VAL
+    //the quoted value is runs of non-quote characters separated by doubled quotes; the quantifiers are possessive
+    //so that the repetition neither backtracks nor recurses per doubled quote, which overflowed the stack on a
+    //value with a few thousand of them (NASA-AMMOS/mis_rest_service#6)
+    private static final Pattern VICAR_ITEM =
+        Pattern.compile("\\s*(\\w+)\\s*=\\s*(?:'([^']*+(?:''[^']*+)*+)'|(\\S+))");
+
+    static Map<String, String> parseVICARHeader(String txt) {
 
         Map<String, String> ret = new HashMap<String, String>();
 
@@ -445,9 +456,7 @@ public class SparseImage {
         //"[VICAR] Keywords are strings, up to 32 characters in length,
         //and consist of uppercase characters, underscores (_), and numbers (but should start with a letter)"
         //note in Java \w is [a-zA-Z_0-9]
-        Matcher matcher = Pattern //NAME='VAL', NAME='FOO ''BAR'' BAZ', NAME=VAL
-            .compile("\\s*(\\w+)\\s*=\\s*(?:(?:'((?:[^']*(?:'')?)*)')|(\\S+))")
-            .matcher(readString(start, length));
+        Matcher matcher = VICAR_ITEM.matcher(txt);
 
         int numRemaining = ret.size();
         while (numRemaining > 0 && matcher.find()) {
